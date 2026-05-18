@@ -69,7 +69,7 @@ app.post("/chat", async (req, res) => {
     console.log(error);
 
     res.status(500).json({
-      error: "Error chat IA"
+      error: error.message
     });
 
   }
@@ -129,7 +129,7 @@ app.post("/generate-plan", async (req, res) => {
     console.log(error);
 
     res.status(500).json({
-      error: "Error plan IA"
+      error: error.message
     });
 
   }
