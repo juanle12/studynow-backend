@@ -14,11 +14,36 @@ const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
 });
 
-app.post("/generate-plan", async (req, res) => {
+const PORT = process.env.PORT || 3000;
+
+
+
+
+
+// CHAT GENERAL IA
+
+app.post("/chat", async (req, res) => {
 
   try {
 
-    const prompt = req.body.prompt;
+    const userPrompt = req.body.prompt;
+
+    const prompt = `
+    Eres StudyNow, un asistente inteligente para estudiantes universitarios.
+
+    Puedes:
+    - responder dudas académicas
+    - recomendar bibliotecas
+    - ayudar a estudiar
+    - recomendar técnicas de concentración
+    - ayudar con productividad
+    - recomendar libros
+
+    Responde claro y útil.
+
+    Pregunta:
+    ${userPrompt}
+    `;
 
     const completion =
       await client.chat.completions.create({
@@ -44,13 +69,77 @@ app.post("/generate-plan", async (req, res) => {
     console.log(error);
 
     res.status(500).json({
-      error: "Error generando respuesta"
+      error: "Error chat IA"
     });
 
   }
 
 });
 
-app.listen(3000, () => {
+
+
+
+
+// GENERADOR PLANES
+
+app.post("/generate-plan", async (req, res) => {
+
+  try {
+
+    const userPrompt = req.body.prompt;
+
+    const prompt = `
+    Genera SOLO JSON válido.
+
+    Devuelve:
+    {
+      "titulo":"",
+      "descripcion":"",
+      "horarios":[],
+      "tecnicas":[],
+      "consejos":[],
+      "libros":[]
+    }
+
+    Petición:
+    ${userPrompt}
+    `;
+
+    const completion =
+      await client.chat.completions.create({
+
+        model: "gpt-4.1-mini",
+
+        messages: [
+          {
+            role: "user",
+            content: prompt
+          }
+        ]
+
+      });
+
+    res.json({
+      resultado:
+        completion.choices[0].message.content
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      error: "Error plan IA"
+    });
+
+  }
+
+});
+
+
+
+
+
+app.listen(PORT, () => {
   console.log("Servidor iniciado");
 });
